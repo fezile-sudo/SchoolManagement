@@ -6,6 +6,8 @@ use Illuminate\Http\Request;
 use App\Models\Student;
 use App\Http\Resources\StudentResource;
 use App\Models\SchoolClass;
+use App\Http\Requests\StoreStudentRequest;
+use App\Http\Requests\UpdateStudentRequest;
 
 class StudentController extends Controller
 {
@@ -74,98 +76,46 @@ public function show($id)
 }
 
     // Create a new student
-    public function store(Request $request)
-    {
-        $validated = $request->validate([
-            'school_class_id' => 'required|exists:school_classes,id',
-            'first_name' => 'required|string|max:255',
-            'last_name' => 'required|string|max:255',
-            'email' => 'required|email|unique:students,email',
-            'date_of_birth' => 'required|date',
-            'gender' => 'nullable|string',
-            'phone' => 'nullable|string',
-            'address' => 'nullable|string',
-            
-        ],
-        
-        [
-            'first_name.required' => 'Please enter the student\'s first name.',
-            'last_name.required' => 'Please enter the student\'s last name.',
-            'email.unique' => 'This email address is already registered.',
-            'school_class_id.exists' => 'The selected school class does not exist.',
-            'email.required' => 'Please enter an email address.',
-            'email.email' => 'Please enter a valid email address.',
-        ],
-        [
-        'school_class_id' => 'school class',
-        'first_name' => 'first name',
-        'last_name' => 'last name',
-        'date_of_birth' => 'date of birth',
-        'email' => 'student email address',
-        ]
-        );
-
-        $student = Student::create($validated);
-
-// Load the associated school class
-        $student->load('schoolClass');
-
-        return response()->json([
-            'message' => 'Student created successfully',
-            'student' => new StudentResource($student)
-        ], 201);
-    }
-
-
-
     
-public function update(Request $request, $id)
+public function store(StoreStudentRequest $request)
+{
+    // Retrieve only validated data
+    $validated = $request->validated();
+
+    // Create the student
+    $student = Student::create($validated);
+
+    // Load the associated school class
+    $student->load('schoolClass');
+
+    return response()->json([
+        'message' => 'Student created successfully',
+        'student' => new StudentResource($student)
+    ], 201);
+}
+
+
+
+public function update(UpdateStudentRequest $request, $id)
 {
     // Find the student
-   $student = Student::findOrFail($id);
+    $student = Student::findOrFail($id);
 
-// Validate the incoming data
-$validated = $request->validate(
-    [
-        'school_class_id' => 'required|exists:school_classes,id',
-        'first_name' => 'required|string|max:255',
-        'last_name' => 'required|string|max:255',
-        'email' => 'required|email|unique:students,email,' . $id,
-        'date_of_birth' => 'required|date',
-        'gender' => 'nullable|string',
-        'phone' => 'nullable|string',
-        'address' => 'nullable|string',
-    ],
-    [
-        'first_name.required' => 'Please enter the student\'s first name.',
-        'last_name.required' => 'Please enter the student\'s last name.',
-        'email.unique' => 'This email address is already registered.',
-        'school_class_id.exists' => 'The selected school class does not exist.',
-        'email.required' => 'Please enter an email address.',
-        'email.email' => 'Please enter a valid email address.',
-    ],
-    [
-        'school_class_id' => 'school class',
-        'first_name' => 'first name',
-        'last_name' => 'last name',
-        'date_of_birth' => 'date of birth',
-    ]
-);
+    // Retrieve validated data
+    $validated = $request->validated();
 
-    
-
-   // Update the student
+    // Update the student
     $student->update($validated);
 
     // Load the associated school class
     $student->load('schoolClass');
 
-    // Return the updated student using StudentResource
     return response()->json([
         'message' => 'Student updated successfully',
         'student' => new StudentResource($student)
     ], 200);
 }
+
 
 
 

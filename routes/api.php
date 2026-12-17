@@ -14,6 +14,7 @@ Route::get('/students/{student}', [StudentController::class, 'show']);
 Route::post('/students', [StudentController::class, 'store']);
 Route::put('/students/{student}', [StudentController::class, 'update']);
 Route::delete('/students/{student}', [StudentController::class, 'destroy']);
+Route::get('/students/email/{studentByEmail}', [StudentController::class, 'showByEmail']);
 
 Route::get('/school-classes', [SchoolClassController::class, 'index']);
 Route::get('/school-classes/{id}', [SchoolClassController::class, 'show']);

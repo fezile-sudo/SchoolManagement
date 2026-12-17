@@ -75,6 +75,13 @@ public function show(Student $student)
     return new StudentResource($student);
 }
 
+public function showByEmail(Student $studentByEmail)
+{
+    $studentByEmail->load('schoolClass');
+
+    return new StudentResource($studentByEmail);
+}
+
     // Create a new student
     
 public function store(StoreStudentRequest $request)
@@ -136,6 +143,8 @@ public function classStudents(SchoolClass $schoolClass)
 
     return StudentResource::collection($students);
 }
+
+
 
 }
 

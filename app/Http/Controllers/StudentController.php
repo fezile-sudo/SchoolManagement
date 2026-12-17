@@ -68,9 +68,9 @@ public function index(Request $request)
 
 
 // Retrieve a specific student with their school class
-public function show($id)
+public function show(Student $student)
 {
-    $student = Student::with('schoolClass')->findOrFail($id);
+    $student->load('schoolClass');
 
     return new StudentResource($student);
 }
@@ -96,11 +96,9 @@ public function store(StoreStudentRequest $request)
 
 
 
-public function update(UpdateStudentRequest $request, $id)
-{
-    // Find the student
-    $student = Student::findOrFail($id);
 
+public function update(UpdateStudentRequest $request, Student $student)
+{
     // Retrieve validated data
     $validated = $request->validated();
 
@@ -119,10 +117,10 @@ public function update(UpdateStudentRequest $request, $id)
 
 
 
-public function destroy($id)
-{
-    $student = Student::findOrFail($id);
 
+public function destroy(Student $student)
+{
+    // Delete the student
     $student->delete();
 
     return response()->json([

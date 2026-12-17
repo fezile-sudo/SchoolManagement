@@ -32,7 +32,7 @@ class UpdateStudentRequest extends FormRequest
                     'required',
                     'email',
                     Rule::unique('students', 'email')
-                        ->ignore($this->route('id')),
+                        ->ignore($this->route('student')),
                 ],
 
                 'date_of_birth' => 'required|date',
